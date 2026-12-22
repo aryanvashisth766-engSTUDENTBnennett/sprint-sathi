@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Sprint Sathi — Smart task priority, study schedules, deadline alerts, career roadmaps, high-salary skill growth, and business setup for students and working professionals." />
+  <title>Sprint Sathi — Priority, Career & Business Companion</title>
+  <link rel="manifest" href="config/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <img src="assets/icon.svg" alt="Sprint Sathi Logo" class="brand-logo" width="40" height="40" />
+        <div class="brand-text">
+          <span class="brand-name">Sprint Sathi</span>
+          <span class="brand-tag">Study • Grow • Build</span>
+        </div>
+        <button class="icon-btn mobile-only" id="closeSidebarBtn" aria-label="Close menu">✕</button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="mode-switcher" role="group" aria-label="User Mode">
+        <button class="mode-btn active" data-mode="all">All</button>
+        <button class="mode-btn" data-mode="student">Student</button>
+        <button class="mode-btn" data-mode="pro">Pro</button>
+        <button class="mode-btn" data-mode="business">Build</button>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">⚡</span>
+          <span class="nav-label">Command Center</span>
+        </button>
+        <button class="nav-item" data-view="planner">
+          <span class="nav-icon" aria-hidden="true">🎯</span>
+          <span class="nav-label">Priority &amp; Planner</span>
+          <span class="nav-badge danger hidden" id="navAlertBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="student">
+          <span class="nav-icon" aria-hidden="true">🎓</span>
+          <span class="nav-label">Student Roadmaps</span>
+        </button>
+        <button class="nav-item" data-view="pro">
+          <span class="nav-icon" aria-hidden="true">📈</span>
+          <span class="nav-label">High-Salary Skills</span>
+        </button>
+        <button class="nav-item" data-view="business">
+          <span class="nav-icon" aria-hidden="true">🚀</span>
+          <span class="nav-label">Business Builder</span>
+        </button>
+        <button class="nav-item" data-view="alerts">
+          <span class="nav-icon" aria-hidden="true">🔔</span>
+          <span class="nav-label">Alert Center</span>
+          <span class="nav-badge warn hidden" id="navAlertsTabBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="pitch">
+          <span class="nav-icon" aria-hidden="true">💡</span>
+          <span class="nav-label">Pitch &amp; Download</span>
+        </button>
+      </nav>
+
+      <!-- Mini Focus Timer in Sidebar -->
+      <div class="sidebar-timer">
+        <div class="sidebar-timer-head">
+          <span>Focus Sprint</span>
+          <span id="sidebarTimerMode" class="pill-xs">25m</span>
+        </div>
+        <div class="sidebar-timer-clock" id="sidebarTimerDisplay">25:00</div>
+        <div class="sidebar-timer-actions">
+          <button class="btn btn-sm btn-primary" id="sidebarTimerToggle">Start</button>
+          <button class="btn btn-sm btn-ghost" id="sidebarTimerReset">Reset</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-install hidden" id="installAppBtn">
+          <span>⬇</span> Install Sprint Sathi App
+        </button>
+        <div class="sync-status" id="syncStatus">
+          <span class="sync-dot"></span>
+          <span id="syncStatusText">Saved locally</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="openSidebarBtn" aria-label="Open menu">☰</button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Command Center</h1>
+            <p class="page-subtitle" id="pageSubtitle">Your #1 priority, time plan, and deadline radar</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-ghost btn-sm" id="notifToggleBtn" title="Toggle desktop & sound deadline alerts">
+            <span id="notifIcon">🔕</span>
+            <span class="hide-sm" id="notifLabel">Enable Alerts</span>
+          </button>
+          <button class="btn btn-ghost btn-sm icon-only-sm" id="themeToggleBtn" title="Toggle light/dark theme" aria-label="Toggle theme">
+            <span id="themeIcon">☀️</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="quickAddTaskBtn">+ Add Task</button>
+        </div>
+      </header>
+
+      <!-- Always-On Live Deadline Alert Strip -->
+      <div class="alert-strip hidden" id="globalAlertStrip" role="alert">
+        <div class="alert-strip-content">
+          <span class="pulse-dot"></span>
+          <span id="globalAlertText">You have tasks at risk of missing their deadline!</span>
+        </div>
+        <div class="alert-strip-actions">
+          <button class="btn btn-sm btn-light" id="viewAlertsStripBtn">View Alerts</button>
+          <button class="btn btn-sm btn-transparent" id="dismissAlertStripBtn" aria-label="Dismiss temporarily">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- Views Container -->
+      <div class="content-area">
+
+        <!-- VIEW 1: COMMAND CENTER (DASHBOARD) -->
+        <section class="view active" id="view-dashboard" aria-label="Command Center">
+          <div class="hero-priority-card" id="heroPriorityCard">
+            <!-- Dynamically populated -->
+          </div>
+
+          <div class="kpi-grid" id="dashboardKpis">
+            <!-- Dynamically populated -->
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Today's Study &amp; Action Schedule</h2>
+                  <p class="muted">Ordered by priority rank and best time window</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="planner">Full Planner →</button>
+              </div>
+              <div id="dashboardSchedule" class="schedule-compact"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Smart Risk &amp; Deadline Radar</h2>
+                  <p class="muted">Real-time check if you can finish on time</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="alerts">Alert Center →</button>
+              </div>
+              <div id="dashboardAlerts"></div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid three-col">
+            <div class="card quick-track-card">
+              <div class="track-badge student-badge">Student Track</div>
+              <h3>What to Study Next</h3>
+              <p class="muted" id="dashStudentSummary">Pick your target field to get a complete study roadmap.</p>
+              <div class="progress-wrap">
+                <div class="progress-meta"><span>Field Progress</span><span id="dashStudentPct">0%</span></div>
+                <div class="progress-bar"><div class="progress-fill student-fill" id="dashStudentBar" style="width:0%"></div></div>
+              </div>
+              <button class="btn btn-outline btn-sm" data-goto="student">Open Roadmaps</button>
+            </div>
+
+            <div class="card quick-track-card">
+              <div class="track-badge pro-badge">Professional Track</div>
+              <h3>High-Salary Skill Gap</h3>
+              <p class="muted" id="dashProSummary">Focus on the highest-ROI skills for your next role jump.</p>
+              <div class="progress-wrap">
+                <div class="progress-meta"><span>Role Readiness</span><span id="dashProPct">0%</span></div>
+                <div class="progress-bar"><div class="progress-fill pro-fill" id="dashProBar" style="width:0%"></div></div>
+              </div>
+              <button class="btn btn-outline btn-sm" data-goto="pro">Upgrade Skills</button>
+            </div>
+
+            <div class="card quick-track-card">
+              <div class="track-badge biz-badge">Business Track</div>
+              <h3>Launch Blueprint</h3>
+              <p class="muted" id="dashBizSummary">Customize your side-hustle or startup setup step by step.</p>
+              <div class="progress-wrap">
+                <div class="progress-meta"><span>Launch Checklist</span><span id="dashBizPct">0%</span></div>
+                <div class="progress-bar"><div class="progress-fill biz-fill" id="dashBizBar" style="width:0%"></div></div>
+              </div>
+              <button class="btn btn-outline btn-sm" data-goto="business">Build Business</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PRIORITY & STUDY PLANNER -->
+        <section class="view" id="view-planner" aria-label="Priority and Study Planner">
+          <div class="toolbar card">
+            <div class="filter-pills" id="plannerFilterPills">
+              <button class="pill active" data-filter="all">All Active</button>
+              <button class="pill" data-filter="risk">At Risk / Overdue</button>
+              <button class="pill" data-filter="student">Student Study</button>
+              <button class="pill" data-filter="pro">Career Skills</button>
+              <button class="pill" data-filter="business">Business Setup</button>
+              <button class="pill" data-filter="done">Completed</button>
+            </div>
+            <div class="toolbar-right">
+              <input type="search" id="plannerSearch" class="input input-sm" placeholder="Search tasks or topics..." />
+              <select id="plannerSort" class="input input-sm" aria-label="Sort tasks">
+                <option value="score">Auto-Priority Rank (#1 first)</option>
+                <option value="deadline">Earliest Deadline</option>
+                <option value="duration">Shortest First</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="planner-layout">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Prioritized Task Queue</h2>
+                  <p class="muted">Sprint Sathi auto-scores urgency, impact, and time left so you always know #1.</p>
+                </div>
+                <button class="btn btn-primary btn-sm" id="plannerAddBtn">+ New Task</button>
+              </div>
+              <div id="taskList" class="task-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Time-Blocked Daily Plan</h2>
+                  <p class="muted">What to study &amp; execute in each time slot</p>
+                </div>
+              </div>
+              <div id="timeSlotBoard" class="timeslot-board"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: STUDENT CAREER ROADMAPS -->
+        <section class="view" id="view-student" aria-label="Student Career Roadmaps">
+          <div class="card section-intro">
+            <div>
+              <h2>Student Field Explorer — What to Study &amp; Complete Roadmap</h2>
+              <p class="muted">Choose the field you want to enter. Check off completed topics and send the next priority topic straight into your Daily Planner with one click.</p>
+            </div>
+            <div class="field-selector-wrap">
+              <label for="studentFieldSelect" class="sr-only">Target Field</label>
+              <select id="studentFieldSelect" class="input"></select>
+            </div>
+          </div>
+
+          <div id="studentFieldCards" class="chip-grid"></div>
+          <div id="studentRoadmapContainer"></div>
+        </section>
+
+        <!-- VIEW 4: PROFESSIONAL HIGH-SALARY SKILLS -->
+        <section class="view" id="view-pro" aria-label="Professional High-Salary Skills">
+          <div class="card section-intro">
+            <div>
+              <h2>Professional Growth — Skills for High-Salary &amp; Senior Roles</h2>
+              <p class="muted">Select your career track and target role level. Rate your current proficiency to uncover the highest-ROI skill gaps blocking your next pay jump.</p>
+            </div>
+            <div class="controls-inline">
+              <select id="proTrackSelect" class="input" aria-label="Career Track"></select>
+              <select id="proLevelSelect" class="input" aria-label="Target Level">
+                <option value="Senior">Target: Senior IC</option>
+                <option value="Lead">Target: Staff / Lead</option>
+                <option value="Director">Target: Manager / Director / VP</option>
+                <option value="Executive">Target: Executive / CXO</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="proReadinessBanner" class="card readiness-banner"></div>
+          <div id="proSkillsGrid" class="skills-grid"></div>
+        </section>
+
+        <!-- VIEW 5: BUSINESS & INDUSTRY BUILDER -->
+        <section class="view" id="view-business" aria-label="Business and Industry Builder">
+          <div class="card section-intro">
+            <div>
+              <h2>Business &amp; Industry Builder — For Students &amp; Working Pros</h2>
+              <p class="muted">Discover high-margin industries where you can build a business alongside studies or your job, and generate a personalized setup blueprint.</p>
+            </div>
+          </div>
+
+          <!-- Personal Configurator -->
+          <div class="card configurator-card">
+            <div class="card-head">
+              <h3>Customize Your Business Setup Plan</h3>
+              <span class="pill-xs">Personalized Blueprint</span>
+            </div>
+            <div class="config-grid">
+              <div class="form-group">
+                <label for="bizPersona">I am currently a</label>
+                <select id="bizPersona" class="input">
+                  <option value="student">Student</option>
+                  <option value="pro">Working Professional</option>
+                  <option value="both">Both (Part-time / Graduating)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bizHours">Weekly hours available</label>
+                <select id="bizHours" class="input">
+                  <option value="low">5–8 hrs / week</option>
+                  <option value="med" selected>10–15 hrs / week</option>
+                  <option value="high">20+ hrs / week</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bizBudget">Starting capital</label>
+                <select id="bizBudget" class="input">
+                  <option value="boot">Bootstrapped (₹0 – ₹5,000 / &lt;$60)</option>
+                  <option value="starter" selected>Starter (₹5,000 – ₹50,000 / $60–$600)</option>
+                  <option value="growth">Growth (₹50,000+ / $600+)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bizRisk">Goal &amp; Risk style</label>
+                <select id="bizRisk" class="input">
+                  <option value="cashflow">Fast Cashflow (Low Risk)</option>
+                  <option value="scalable" selected>Scalable Product (Balanced)</option>
+                  <option value="venture">High-Growth Startup (Ambitious)</option>
+                </select>
+              </div>
+            </div>
+            <div id="customBizRecommendation" class="custom-biz-output"></div>
+          </div>
+
+          <!-- Industry Cards -->
+          <div id="bizIndustriesGrid" class="industry-grid"></div>
+
+          <!-- Selected Industry Blueprint + Launch Checklist -->
+          <div id="bizDetailContainer"></div>
+        </section>
+
+        <!-- VIEW 6: ALERT CENTER -->
+        <section class="view" id="view-alerts" aria-label="Alert Center">
+          <div class="card section-intro">
+            <div>
+              <h2>Always-On Deadline &amp; Pace Alert Center</h2>
+              <p class="muted">Sprint Sathi checks every task's time remaining against the minutes required to finish it — alerting you BEFORE you miss a deadline.</p>
+            </div>
+            <div class="controls-inline">
+              <label class="toggle-wrap">
+                <input type="checkbox" id="soundAlertToggle" checked />
+                <span>Sound Chime</span>
+              </label>
+              <button class="btn btn-primary btn-sm" id="testAlertBtn">Test Alert</button>
+            </div>
+          </div>
+          <div id="alertCenterList" class="alert-center-list"></div>
+        </section>
+
+        <!-- VIEW 7: ELEVATOR PITCH, DOWNLOAD & CODE -->
+        <section class="view" id="view-pitch" aria-label="Elevator Pitch and App Download">
+          <div class="pitch-hero card">
+            <div class="track-badge biz-badge">Elevator Pitch</div>
+            <h2>"Sprint Sathi is the single operating system that takes you from missed deadlines to high-income careers and launch-ready businesses."</h2>
+            <p class="pitch-body">
+              Students struggle with what to study, when to study, and which tasks matter first — until deadlines crash on them. Working professionals work hard yet miss the exact high-ROI skills that unlock senior roles and top salaries. And both groups dream of building a business but don't know which industry fits their skills, budget, or schedule.
+            </p>
+            <p class="pitch-body">
+              <strong>Sprint Sathi</strong> solves all three in one intelligent companion: an auto-priority engine with real-time <em>"can't finish on time"</em> alerts, full career field roadmaps for students, salary-jump skill trackers for professionals, and a step-by-step business setup builder tailored to your hours and capital. It's installable offline as a downloadable app and open to run anywhere.
+            </p>
+            <div class="pitch-actions">
+              <button class="btn btn-primary" id="copyPitchBtn">Copy 30-Second Pitch</button>
+              <button class="btn btn-outline" id="installAppBtn2">⬇ Install / Download App</button>
+              <a class="btn btn-ghost" href="/api/download-zip" id="downloadZipLink">📦 Download Source Code (.zip)</a>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <h3>Separate Source Files by Language</h3>
+              <p class="muted">Every language lives in its own clean, runnable file:</p>
+              <div class="file-map">
+                <div class="file-row"><code>index.html</code><span class="lang-tag html">HTML5</span><span>App shell, semantic views, modals</span></div>
+                <div class="file-row"><code>css/styles.css</code><span class="lang-tag css">CSS3</span><span>Design system, dark/light themes, responsive UI</span></div>
+                <div class="file-row"><code>js/data.js</code><span class="lang-tag js">JavaScript</span><span>Roadmaps, high-salary skills, business blueprints</span></div>
+                <div class="file-row"><code>js/app.js</code><span class="lang-tag js">JavaScript</span><span>Priority engine, live alerts, timers, PWA logic</span></div>
+                <div class="file-row"><code>sw.js</code><span class="lang-tag js">Service Worker</span><span>Offline caching for app download</span></div>
+                <div class="file-row"><code>config/manifest.json</code><span class="lang-tag json">JSON</span><span>Web app install metadata</span></div>
+                <div class="file-row"><code>assets/icon.svg</code><span class="lang-tag svg">SVG</span><span>Scalable vector app icon</span></div>
+                <div class="file-row"><code>python/server.py</code><span class="lang-tag py">Python</span><span>Local web server, REST persistence &amp; ZIP export</span></div>
+                <div class="file-row"><code>docs/README.md</code><span class="lang-tag json">Markdown</span><span>Run, install &amp; deploy guide</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Backup, Data &amp; Deployment</h3>
+              <p class="muted">Export your tasks &amp; progress, restore a backup, or reset sample data.</p>
+              <div class="data-actions">
+                <button class="btn btn-outline btn-sm" id="exportDataBtn">Export Progress (.json)</button>
+                <label class="btn btn-outline btn-sm file-label">
+                  Import Backup (.json)
+                  <input type="file" id="importDataInput" accept="application/json" hidden />
+                </label>
+                <button class="btn btn-ghost btn-sm" id="resetDemoBtn">Restore Demo Data</button>
+              </div>
+              <div class="deploy-box">
+                <h4>Run Locally or Publish to a Public URL</h4>
+                <pre><code>python3 python/server.py
+# Open http://localhost:8000</code></pre>
+                <p class="muted small">To get a free public HTTPS URL for anyone to open &amp; install Sprint Sathi on their phone: drag this project folder onto <strong>app.netlify.com/drop</strong>, or push to GitHub and enable <strong>GitHub Pages</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- TASK CREATE / EDIT MODAL -->
+  <div class="modal-overlay hidden" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="taskModalTitle">Add Prioritized Task</h3>
+        <button class="icon-btn" id="closeTaskModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="taskForm" class="form-stack">
+        <input type="hidden" id="taskIdInput" />
+        <div class="form-group">
+          <label for="taskTitleInput">Task / Study Topic *</label>
+          <input type="text" id="taskTitleInput" class="input" required placeholder="e.g., Master Binary Trees & Solve 5 LeetCode Mediums" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskCategoryInput">Track</label>
+            <select id="taskCategoryInput" class="input">
+              <option value="student">Student Study</option>
+              <option value="pro">Career / High-Salary Skill</option>
+              <option value="business">Business Setup</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskImpactInput">Impact / Priority</label>
+            <select id="taskImpactInput" class="input">
+              <option value="4">Critical (Must do 1st)</option>
+              <option value="3" selected>High Impact</option>
+              <option value="2">Medium</option>
+              <option value="1">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskDeadlineInput">Deadline (Date &amp; Time) *</label>
+            <input type="datetime-local" id="taskDeadlineInput" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="taskDurationInput">Est. Time Needed (minutes)</label>
+            <input type="number" id="taskDurationInput" class="input" min="5" max="1440" value="60" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskSlotInput">Best Time Window</label>
+            <select id="taskSlotInput" class="input">
+              <option value="morning">Morning Deep Work (6 AM – 11 AM)</option>
+              <option value="afternoon">Afternoon Practice (12 PM – 4 PM)</option>
+              <option value="evening">Evening Sprint (5 PM – 8 PM)</option>
+              <option value="night">Night Review (9 PM – 11:30 PM)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskSubjectInput">Subject / Skill Tag</label>
+            <input type="text" id="taskSubjectInput" class="input" placeholder="e.g., DSA, System Design, MVP" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="taskNotesInput">What exactly to study / complete</label>
+          <textarea id="taskNotesInput" class="input" rows="2" placeholder="Specific chapters, exercises, deliverables, or next action step..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelTaskModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Separate JavaScript Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

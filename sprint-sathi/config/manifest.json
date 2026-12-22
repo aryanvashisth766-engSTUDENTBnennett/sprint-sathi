@@ -1,0 +1,19 @@
+{
+  "name": "Sprint Sathi — Study, Career & Business Companion",
+  "short_name": "Sprint Sathi",
+  "description": "Smart task priority, daily study schedule, real-time deadline alerts, career field roadmaps, high-salary skills, and business setup builder for students and working professionals.",
+  "start_url": "../index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "../assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "education", "business"]
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="55%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="40" y1="20" x2="88" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bgGrad)" />
+  <circle cx="64" cy="64" r="44" stroke="rgba(255,255,255,0.28)" stroke-width="5" stroke-dasharray="18 10" />
+  <path d="M72 22L36 68H62L55 106L92 58H66L72 22Z" fill="url(#boltGrad)" stroke="#fff" stroke-width="3" stroke-linejoin="round" />
+</svg>
